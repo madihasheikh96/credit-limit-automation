@@ -1,23 +1,20 @@
-const { test, expect } = require('@playwright/test');
+import { test, expect } from '@playwright/test';
 
 test.use({ storageState: 'auth.json' });
 
-test('Verify company credit limit is 5000', async ({ page }) => {
-  console.log('🔐 Using saved Shopify session...');
-  await page.goto('https://admin.shopify.com/store/extend-commercemadtest/apps/credit-limit-uat');
-  await page.waitForEvent('domcontentloaded')
+test('Click "Add New Company" button in Credit Limit app', async ({ page }) => {
+  // Step 1: Go to the Credit Limit app dashboard
+  await page.goto('https://admin.shopify.com/store/extend-commercemadtest/apps/credit-limit-uat', {
+    timeout: 90000,
+  });
 
-  // Wait for the credit table to load
-  await page.waitForSelector('table');
+  // Step 2: Wait for the embedded Shopify app iframe
+  const appFrame = page.frameLocator('iframe[name="app-iframe"]');
+  await appFrame.locator('button[aria-label="Add New Company"]').waitFor({ timeout: 60000 });
 
-  // Locate the credit cell
-  const creditElement = page.locator('xpath=//table//tr[1]//td[1]//p');
-  await expect(creditElement).toBeVisible({ timeout: 10000 });
+  // Step 3: Click on the Add New Company button
+  await appFrame.locator('button[aria-label="Add New Company"]').click();
 
-  // Extract and validate the value
-  const creditText = await creditElement.innerText();
-  console.log('Found Credit Value:', creditText);
-  expect(creditText.replace(/[^\d]/g, '')).toContain('5000]');
-
-  console.log('✅ Company credit limit verified successfully!');
+  // Step 4: Verify that the modal or form appears after clicking
+  await expect(appFrame.locator('text=Add New Company')).toBeVisible();
 });

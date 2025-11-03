@@ -1,0 +1,4 @@
+🚀 Starting test: Create new custom role from dashboard
+🌐 Loaded URL: undefined
+👤 Loaded USER: undefined
+➡️ Navigating to login page...
